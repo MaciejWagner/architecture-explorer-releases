@@ -1,0 +1,25 @@
+name: Pomysł / Feature request
+description: Propozycja nowej funkcji albo zmiany. / A new feature or a change.
+title: '[Pomysł] '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Opis / Description
+      description: Co chcesz osiągnąć i dlaczego? / What do you want to achieve and why?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Jak to mogłoby działać / How it could work
+  - type: input
+    id: version
+    attributes:
+      label: Wersja aplikacji / App version
+  - type: textarea
+    id: environment
+    attributes:
+      label: Kontekst / Context
+      render: text

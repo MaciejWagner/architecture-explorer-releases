@@ -1,0 +1,41 @@
+name: Błąd / Bug
+description: Coś nie działa albo działa inaczej niż powinno. / Something does not work as expected.
+title: '[Błąd] '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dziękujemy za zgłoszenie. Nie wklejaj danych projektu (kodu, nazw firmowych, adresów, tokenów).
+        Thank you for the report. Do not paste project data (code, company names, addresses, tokens).
+  - type: textarea
+    id: description
+    attributes:
+      label: Opis / Description
+      description: Co się stało? / What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Kroki / Steps to reproduce
+      placeholder: "1. …\n2. …"
+  - type: textarea
+    id: expected
+    attributes:
+      label: Oczekiwany wynik / Expected result
+  - type: textarea
+    id: actual
+    attributes:
+      label: Faktyczny wynik / Actual result
+  - type: input
+    id: version
+    attributes:
+      label: Wersja aplikacji / App version
+      placeholder: np. / e.g. 0.1.22
+  - type: textarea
+    id: environment
+    attributes:
+      label: Środowisko i diagnostyka / Environment and diagnostics
+      description: System, ekran, diagnostyka z aplikacji (Feedback). / System, screen, diagnostics from the app (Feedback).
+      render: text
