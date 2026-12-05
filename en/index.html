@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Architecture Explorer – architecture map of your system from code</title>
+    <meta name="description" content="An architecture map of your system built from the code: components, relations and call chains with evidence and a confidence status. Runs locally on Windows, no administrator rights." />
+    <link rel="icon" href="../img/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png" />
+    <!--
+      Strona projektu (scripts/release/site.mjs): z tego szablonu powstają dwie strony,
+      / (PL) i /en/ (EN). Elementy z atrybutem lang drugiego języka są usuwane przy budowie;
+      w miejsce znacznika HEAD trafia adres kanoniczny, hreflang, Open Graph i dane strukturalne.
+    -->
+    <link rel="canonical" href="https://maciejwagner.github.io/architecture-explorer-releases/en/" />
+    <link rel="alternate" hreflang="pl" href="https://maciejwagner.github.io/architecture-explorer-releases/" />
+    <link rel="alternate" hreflang="en" href="https://maciejwagner.github.io/architecture-explorer-releases/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://maciejwagner.github.io/architecture-explorer-releases/en/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Architecture Explorer" />
+    <meta property="og:title" content="Architecture Explorer – architecture map of your system from code" />
+    <meta property="og:description" content="An architecture map of your system built from the code: components, relations and call chains with evidence and a confidence status. Runs locally on Windows, no administrator rights." />
+    <meta property="og:url" content="https://maciejwagner.github.io/architecture-explorer-releases/en/" />
+    <meta property="og:image" content="https://maciejwagner.github.io/architecture-explorer-releases/img/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="pl_PL" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Architecture Explorer","description":"An architecture map of your system built from the code: components, relations and call chains with evidence and a confidence status. Runs locally on Windows, no administrator rights.","url":"https://maciejwagner.github.io/architecture-explorer-releases/en/","inLanguage":"en","image":"https://maciejwagner.github.io/architecture-explorer-releases/img/og.jpg","operatingSystem":"Windows 10, Windows 11","applicationCategory":"DeveloperApplication","softwareVersion":"0.3.0-alpha","downloadUrl":"https://github.com/MaciejWagner/architecture-explorer-releases/releases/download/v0.3.0-alpha/ArchitectureExplorer-0.3.0-alpha-win-x64.zip","publisher":{"@type":"Organization","name":"Maciej Wagner Polsoftware"}}</script>
+    <style>
+      :root {
+        /*
+         * Tokeny kolorów: te same nazwy i wartości co w aplikacji (apps/web/src/styles.css).
+         * Zmieniaj je w obu miejscach.
+         */
+        --navy: #111a3b;
+        --navy-2: #1b2550;
+        --accent: #2563eb;
+        --accent-strong: #1d4ed8;
+        --cyan: #22d3ee;
+        --text: #1f2328;
+        --muted: #656d76;
+        --surface: #ffffff;
+        --surface-subtle: #f6f8fa;
+        --border: #d0d7de;
+        --accent-hover: var(--accent-strong);
+        --on-accent: #ffffff;
+        --focus-ring: var(--accent);
+        --surface-inverse: var(--navy);
+        --surface-inverse-raised: var(--navy-2);
+        --line-inverse: #2f3b72;
+        --on-inverse: #e6ebff;
+        --on-inverse-strong: #ffffff;
+        --on-inverse-muted: #c7cdea;
+        --on-inverse-accent: var(--cyan);
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        color: var(--text);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--surface);
+        line-height: 1.55;
+      }
+      a {
+        color: var(--accent);
+      }
+      :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Górny pasek: granat marki jak w aplikacji. */
+      header.top {
+        background: var(--surface-inverse);
+        color: var(--on-inverse);
+      }
+      header.top .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 16px;
+        min-height: 52px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+      header.top .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        color: var(--on-inverse-strong);
+        text-decoration: none;
+      }
+      header.top nav {
+        margin-left: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+      }
+      header.top nav a {
+        color: var(--on-inverse-muted);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      header.top nav a:hover {
+        color: var(--on-inverse-accent);
+      }
+      .lang {
+        display: flex;
+        gap: 4px;
+      }
+      .lang a {
+        border: 1px solid var(--line-inverse);
+        background: transparent;
+        color: var(--on-inverse-muted);
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 14px;
+        text-decoration: none;
+      }
+      .lang a:hover {
+        color: var(--on-inverse-strong);
+      }
+      .lang a[aria-current='page'] {
+        background: var(--surface-inverse-raised);
+        color: var(--on-inverse-accent);
+      }
+
+      /* Nagłówek: ciemny pas z ilustracją, zdaniem o produkcie i pobieraniem (jak splash aplikacji). */
+      .hero {
+        background: var(--surface-inverse);
+        color: var(--on-inverse);
+        padding: 8px 0 40px;
+        text-align: center;
+      }
+      .hero img {
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto;
+        border-radius: 12px;
+      }
+      .hero-title {
+        font-size: 30px;
+        line-height: 1.25;
+        margin: 24px auto 0;
+        color: var(--on-inverse-strong);
+      }
+      .hero-lead {
+        font-size: 20px;
+        line-height: 1.5;
+        max-width: 760px;
+        margin: 24px auto 0;
+      }
+      .cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 24px;
+      }
+      .btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .btn:hover {
+        background: var(--accent-hover);
+      }
+      .btn.ghost {
+        background: transparent;
+        border: 1px solid var(--line-inverse);
+        color: var(--on-inverse);
+      }
+      .btn.ghost:hover {
+        color: var(--on-inverse-strong);
+        border-color: var(--on-inverse-faint);
+      }
+      .hero-meta {
+        color: var(--on-inverse-muted);
+        font-size: 14px;
+        margin: 10px 0 0;
+      }
+      .requirements h2 {
+        font-size: 18px;
+        margin: 0 0 8px;
+      }
+      .requirements ul {
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      /* Sekcje treści: nagłówek, akapit, prawdziwy zrzut z aplikacji. */
+      section {
+        padding: 36px 0;
+        border-top: 1px solid var(--border);
+      }
+      h2 {
+        font-size: 24px;
+        line-height: 1.25;
+        margin: 0 0 12px;
+      }
+      section p,
+      .more li {
+        max-width: 72ch;
+      }
+      section figure {
+        margin: 20px 0 0;
+      }
+      section figure img {
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 6px;
+      }
+      .more ul {
+        margin: 0;
+        padding-left: 20px;
+      }
+      .more li + li {
+        margin-top: 8px;
+      }
+      .changelog h3 {
+        margin: 24px 0 8px;
+        font-size: 18px;
+      }
+      .changelog ul {
+        margin: 0;
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        padding: 20px 0 28px;
+        font-size: 14px;
+      }
+
+      /* Telefon i wąskie okno. */
+      @media (max-width: 760px) {
+        h2 {
+          font-size: 21px;
+        }
+        section {
+          padding: 28px 0;
+        }
+      }
+      @media (max-width: 520px) {
+        .wrap {
+          padding: 0 16px;
+        }
+        /* Pasek w dwóch wierszach: nazwa i PL/EN, pod spodem odnośniki. */
+        header.top .brand {
+          flex: 1;
+        }
+        header.top nav {
+          order: 3;
+          width: 100%;
+          margin-left: 0;
+          font-size: 14px;
+        }
+        .hero-lead {
+          font-size: 17px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="#"
+          ><img src="../img/icon-192.png" alt="" width="28" height="28" />Architecture
+          Explorer</a
+        >
+        <nav>
+          <a href="#download"><span lang="en">Download</span></a>
+          <a href="#features"><span lang="en">Features</span></a>
+          <a href="#changelog"><span lang="en">Changes</span></a>
+          <a href="https://github.com/MaciejWagner/architecture-explorer-releases/issues/new/choose"
+            ><span lang="en">Report a problem</span></a
+          >
+        </nav>
+        <span class="lang">
+          
+          
+          <a href="../" hreflang="pl" lang="en">PL</a>
+          <a href="./" hreflang="en" lang="en" aria-current="page">EN</a>
+        </span>
+      </div>
+    </header>
+
+    <div class="hero" id="download">
+      <div class="wrap">
+        <img src="../img/hero.webp" alt="Architecture Explorer" width="1672" height="941" />
+        
+        <h1 class="hero-title" lang="en">Architecture map of your system from code</h1>
+        
+        <p class="hero-lead" lang="en">
+          Every component and relation has evidence from the code and a confidence status, so you
+          can see what is confirmed and what is only inferred.
+        </p>
+        <div class="cta">
+          <a class="btn" href="https://github.com/MaciejWagner/architecture-explorer-releases/releases/download/v0.3.0-alpha/ArchitectureExplorer-0.3.0-alpha-win-x64.zip"
+            ><span lang="en">Download 0.3.0-alpha (Windows)</span></a
+          >
+          <a class="btn ghost" href="https://github.com/MaciejWagner/architecture-explorer-releases/releases"
+            ><span lang="en">All releases</span></a
+          >
+        </div>
+        
+        <p class="hero-meta" lang="en">No installer and no administrator rights: unzip and run.</p>
+      </div>
+    </div>
+
+    <main>
+      <section class="requirements">
+        <div class="wrap">
+          <h2><span lang="en">Requirements</span></h2>
+          
+          <ul lang="en">
+            <li>Windows 10/11 x64, no administrator rights.</li>
+            <li>Git in PATH (PortableGit is enough) to fetch repositories.</li>
+            <li>
+              Optionally an AI provider (currently Claude Code CLI) for AI analyses. Without it,
+              browsing and static analysis work.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="features">
+        <div class="wrap">
+          <h2>
+            <span lang="en">Evidence and confidence</span>
+          </h2>
+          
+          <p lang="en">
+            Every claim has evidence from the code (file, symbol, lines, quote). The Evidence
+            Explorer shows why we think so and what is conflicting or stale.
+          </p>
+          <figure>
+            <img src="../img/evidence.webp" alt="" loading="lazy" width="1400" height="820" />
+            
+            <figcaption lang="en">Evidence Explorer: premises and evidence of a claim.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2><span lang="en">Diagrams from code</span></h2>
+          
+          <p lang="en">
+            Logical, business and infrastructure perspectives. The “Containers” view groups
+            components into frontend, backend, data and integrations; entering a component shows its
+            interior.
+          </p>
+          <figure>
+            <img src="../img/logical.webp" alt="" loading="lazy" width="1400" height="820" />
+            
+            <figcaption lang="en">
+              Logical diagram with the details panel and the next step.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2><span lang="en">Call chains</span></h2>
+          
+          <p lang="en">
+            Clicking a relation shows how it is implemented: the steps in the code and the
+            boundaries between frontend, backend and database.
+          </p>
+          <figure>
+            <img src="../img/chain.webp" alt="" loading="lazy" width="1400" height="820" />
+            
+            <figcaption lang="en">A relation chain with frontend / backend boundaries.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="more">
+        <div class="wrap">
+          <h2><span lang="en">Also</span></h2>
+          
+          <ul lang="en">
+            <li>
+              <strong>Checked AI results.</strong> The app checks every AI analysis result against
+              the code: a claim without a matching code fragment does not become a fact. The AI
+              provider can be replaced, and code is sent to it only with your consent.
+            </li>
+            <li>
+              <strong>Up-to-date knowledge.</strong> A code change marks knowledge as potentially
+              stale. “Update selection” refreshes only what is needed.
+            </li>
+            <li>
+              <strong>Assistant.</strong> A built-in manual with “Show me” buttons and a help chat.
+              Sources beyond code: documentation from folders and MCP servers.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="changelog">
+        <div class="wrap changelog">
+          <h2><span lang="en">Changelog</span></h2>
+          
+<div lang="en"><h3 id="v0.3.0-alpha">0.3.0-alpha</h3>
+<ul><li><strong>Logs and AI:</strong> log folders have a new <strong>AI may analyse logs</strong> option (off by default, also requires the workspace AI consent). <strong>Detect format with AI</strong> sends a sample of up to 120 lines (without lines that look like secrets) and saves a <strong>Line pattern</strong> that lets the application read any text file itself, without AI: time in various formats, level, service and trace identifiers from the line content (so flows too), with stack trace lines belonging to the previous entry. The pattern can also be entered manually, and <strong>Preview</strong> shows how many lines it matches. AI analyses get flow aggregates and matching log fragments (after the secret filter) as weak evidence. Raw lines are still not stored.</li><li>Text logs without a pattern: <code>key=value</code> pairs (e.g. <code>service=</code>, <code>trace_id=</code>, <code>span_id=</code>, <code>parent_id=</code>) are recognised, so logfmt and similar logs give flows between services.</li><li>Diagram: <strong>Analyse visible (N)</strong> / <strong>Update visible (N)</strong> now covers only the elements visible on screen (after panning and zooming): components whose tile is at least partly visible and relations with at least one end on screen. The count changes as you pan and zoom out; with nothing on screen the button is disabled with an explanation. The button explanation now describes the same action as its name: for <strong>Update</strong>, re-checking already analysed elements against the current code; for <strong>Analyse</strong>, the first analysis of elements the AI has not checked yet.</li><li><strong>Coding screen:</strong> the <strong>Code</strong> section in the left menu is now an editor of the repository working copy: file tree, tabs with an unsaved changes marker, Ctrl+S to save, find and replace in a file, go to symbol, search across the repository, creating, renaming and deleting files (with confirmation). The <strong>Changes</strong> panel shows differences, lets you choose files, write a message and commit, separately <strong>Push…</strong> with confirmation (no force) and create a <strong>New branch…</strong>. Nothing is committed on its own. When a file changed on disk, saving asks whether to reload or overwrite. Saving marks related claims as potentially stale, without AI. Files with secrets are visible and editable but never go to AI. Code opened from evidence is shown read-only as before, with an <strong>Edit this file</strong> button.</li><li><strong>Assistant that changes code:</strong> the <strong>Project</strong> tab has an <strong>Ask | Change</strong> switch. In Change mode the bot prepares changes in a separate copy of the repository, and below the answer a <strong>Change proposal</strong> with differences appears: <strong>Apply</strong> or <strong>Reject</strong> each file; only applying changes your working copy (when the file changed in the meantime you see a conflict and can overwrite). The bot does not run commands or change files with secrets or agent configuration. The file open in the coding screen and the selected lines can be attached to the question. Requires the workspace’s AI consent and a provider that reads code.</li><li><strong>Logs:</strong> a new <strong>Log folders</strong> section in <strong>Sources &amp; Environments</strong>. The preview shows files, size, format (JSON lines, text, OpenTelemetry export; detected automatically) and services; you assign services to components (or they match by name). <strong>Import</strong> reads logs incrementally in the background, with a date filter and a 2 GB limit per import. Only aggregates (traffic, errors, flows between services) are stored, never raw lines. A flow between components becomes log evidence for a relation, and a flow without a relation creates a “runtime only” relation (inferred). The diagram has a <strong>Traffic from logs</strong> switch with call and error counts on relations, and the section shows a list of flows.</li><li><strong>Comparison with a branch or PR:</strong> the <strong>Branch</strong> switcher in the status bar compares the workspace with another branch (e.g. <code>develop</code>) or a PR (<code>#12</code>), with the same name in all repositories or separately for each. The app fetches that code into a separate ref (without switching branches in the clone) and compares it from the common ancestor. The diagram marks components and relations whose evidence lies in changed files, a banner shows the active comparison, and <strong>Details</strong> list the changed files, elements, claims and new areas (folders with new files). This is a risk of change, not falsehood: claim statuses in the database do not change.</li><li>Assistant: ask it to arrange the diagram (e.g. “show only payments and their neighbours”, “hide dependencies and save as a view”) and a <strong>Show on diagram</strong> button appears under the answer. It sets the perspective, component interior, focus, collapsed frames, filters and a saved view; nothing changes without a click. The help chat with AI can set the perspective and filters.</li><li>New <strong>Findings</strong> section in the left menu: record findings from meetings, emails, tickets and decisions, link them to components, relations, processes and claims, and filter by them. Changes to the title and text are kept in a history. Accepted findings are added to the AI analysis context like documentation (evidence is always weak, code decides). <strong>Extract with AI…</strong> reads a pasted document or transcript (also from a .txt, .md, .vtt or .srt file) and proposes findings that wait in a separate tab for approval. The component panel and the process page show linked findings, and on a process you can use a finding title as the name or its text as the business description.</li><li>Diagram: with many components you can <strong>focus</strong> on selected ones (a list with search, or <strong>Focus on this</strong> in the component panel). They stay together with their direct neighbours, and the rest of each frame collapses into a <strong>+N others</strong> tile with aggregate relations. A repository frame can be <strong>collapsed</strong> into one tile, and the current set saved in <strong>Views</strong> to return to with one click. This changes only the view in this browser.</li><li>Business processes get confirmed far more often. The analysis asks AI for code evidence for every process step (a verbatim quote when it shows the step by itself). An end step without evidence no longer blocks confirming the process, and the other steps without evidence are listed in the job summary. <strong>Check all knowledge with AI…</strong> now also covers unconfirmed process steps. Re-running the analysis keeps steps with the same name together with their evidence instead of recreating them. In a large workspace a failed process detail task is retried once, and a process that could not be detailed no longer disappears.</li></ul>
+<h3 id="v0.2.1-alpha">0.2.1-alpha</h3>
+<ul><li>New version: the app checks for a new version in the background by itself, at every start (at most once an hour) and every hour while running. When there is one, a banner appears below the top bar with a <strong>What’s new</strong> link and a <strong>Download and install</strong> button, then <strong>Restart now</strong> once downloaded; <strong>Later</strong> hides it for that version. You no longer need to open Settings.</li><li>Version numbering: from this release the version carries the stage (<code>-alpha</code>); the middle number grows with bigger releases with new features, the last one with fixes.</li><li>Reports to the authors: the <strong>Report a problem or feedback</strong> icon is now at the bottom of the left menu, next to <strong>Settings</strong>, because it is about the program, not the project. Instead of a form it opens a conversation: the assistant asks you to describe in your own words what is happening, you can add more messages, and below the conversation you see exactly the content that will be sent and send it yourself with <strong>Send to the authors</strong> (without an active licence: a pre-filled form in the browser). The conversation does not use AI.</li><li>Report diagnostics include the list of recently visited screens (section names only, no project data), visible in the preview and turned off together with the diagnostics.</li></ul>
+<h3 id="v0.1.31">0.1.31</h3>
+<ul><li>Claude Code CLI: the app no longer blocks AI analysis when <code>claude --help</code> does not show the required flags but <code>claude --version</code> reports Claude Code 2.x or newer. It then uses the flags known for that version, with the same read-only mode. The missing-flags message (for older versions) shows the path of the started program, its version and the start of the <code>--help</code> output. Simultaneous availability checks at start-up run the CLI only once.</li></ul>
+<h3 id="v0.1.30">0.1.30</h3>
+<ul><li>Claude Code CLI: when <code>claude --help</code> responds too slowly or fails (e.g. on the first start after a CLI update), the app shows that reason and checks the CLI again, instead of reporting “the version does not support the required flags” until a restart. The timeout of this check is extended to 30 s.</li></ul>
+<h3 id="v0.1.29">0.1.29</h3>
+<ul><li>Alpha licence: the app is marked <strong>Alpha</strong> (top bar) and has a single free licence for private individuals and organisations of any size (instead of the private and enterprise licences). When accepting, you choose <strong>Private individual</strong> or <strong>Organisation</strong>; an organisation provides its name and a contact e-mail for licence matters and, separately and optionally, consent to commercial information. The app asks you to accept the new terms. A new <strong>Privacy policy</strong> describes which data reaches the authors and when; no project data is collected.</li><li>Licence code: after acceptance the licence is activated with the authors’ service, and <strong>Settings → Application → Licence</strong> shows a unique <strong>Licence code</strong> with the activation state. Once a day, on start, the app sends a usage confirmation (a random installation identifier, the application and system versions). Without a connection the app works normally and activation waits; <code>AE_UPDATE_CHECK=0</code> turns it off together with update checks.</li><li>Reports straight from the app: with an active licence, <strong>Send to the authors</strong> shows the report for your approval and, after you click <strong>Send</strong>, passes it to the authors without opening the browser. After sending, the report shows the date and a link to the published report. Without activation the button works as before (a form in the browser).</li><li>The package includes a <code>THIRD-PARTY-NOTICES.txt</code> file listing the open-source components and their licences.</li></ul>
+<h3 id="v0.1.28">0.1.28</h3>
+<ul><li>Database schemas: the table panel has a <strong>Used in code</strong> section with the places that read or write the table (SQL queries in code and ORMs: EF Core, Prisma, Rails, JPA and Spring Data, TypeORM, Django, SQLAlchemy), with the file’s component and links to the code and the logical diagram. The <strong>Component</strong> list narrows the diagram to the tables used by the selected component, and tables with no detected use are marked (information, not an error). Schemas are also rebuilt from Rails <code>db/migrate</code> migrations (when there is no <code>schema.rb</code>) and Liquibase changelogs (XML, YAML).</li><li>AI roles with different providers: in <strong>Settings → Application → Artificial intelligence</strong> you choose the provider and model separately for <strong>analyses and the project assistant</strong> (heavy role, a provider that reads code, e.g. Claude Code CLI) and for <strong>claim verification, help and summaries</strong> (light role). The light role can use a cheaper API key provider (e.g. DeepSeek): add it under <strong>API key providers</strong> (name, address, model, an API key stored only on this computer) and test it with <strong>Check connection</strong>. Each role shows whether it works. Existing settings keep working unchanged (both roles on Claude Code CLI with the same models).</li><li>Chat-based help: the <strong>What am I looking at?</strong> button in the top bar opens the Assistant panel on the <strong>Help</strong> tab and asks about the current screen. The help chat knows which screen you are on and what is visible on it, suggests three questions for that screen, has a <strong>What can I do on this screen?</strong> button and points to elements with <strong>Show me</strong> buttons. Answers use the interface catalog: names and explanations of all screens and options, collected automatically from the app’s code. Without AI the tab shows a description of the current screen with its main options, and search also returns matching buttons and fields with <strong>Show me</strong>. New and extended articles: app layout, all settings options, AI jobs and costs, getting started from an empty workspace to a diagram, Evidence Explorer and troubleshooting.</li><li>Clearer analysis and refresh buttons. Instead of “Update selection” with a list of modes, the panel of a component, relation, step and claim has <strong>Analyse this component</strong> (the first time) or <strong>Update this component</strong> (once the AI has analysed it), with a description below the button of what happens now: a first analysis or a re-check, with the date of the last analysis and whether the code has changed since. The <strong>AI analysis</strong> row in the panel and a small mark on the node (“no AI” or “AI” with a date) show whether the element is only a static hypothesis. The diagram toolbar has <strong>Analyse visible (N)</strong> (<strong>Update visible (N)</strong> when all have been analysed): the AI checks the components and relations visible on screen, after filters. Instead of “Update all” with modes, the status bar has two separate actions: <strong>Fetch changes from repositories</strong> (git, no AI and no cost, starts without asking) and <strong>Check all knowledge with AI…</strong> (always with an estimate and confirmation; it also covers what the AI has not checked yet; without any AI knowledge: <strong>Analyse the whole workspace…</strong>). Hovering over an AI button shows an estimate of the number of claims or files and the cost. “Discover architecture” on a non-empty map is <strong>Discover again</strong>, “Analyse again” in the business perspective is <strong>Update business analysis</strong>, and “Refresh this claim” is <strong>Analyse/Update this claim</strong>. Every AI button has an explanation: what it does, that it uses tokens and that it does not change code.</li><li>A new workspace shows a <strong>First steps</strong> list above the diagram (discover architecture → analyse visible → business analysis → infrastructure and database schemas), ticked off from the knowledge state; it can be hidden.</li><li>The <strong>Code</strong> section in the diagram panel has an <strong>Enlarge</strong> button: the code snippet opens in a wide window, without horizontal scrolling of long lines.</li><li>Back and up navigation: the top bar has <strong>Back</strong> and <strong>Forward</strong> arrows (also <strong>Alt+←</strong>/<strong>Alt+→</strong> and the side mouse buttons) that return to the screen you viewed before, also across sections, e.g. from the code browser to the diagram you opened it from; a tooltip says where they lead. The <strong>Up</strong> button (<strong>Alt+↑</strong>) goes to the parent level: from a process, actor or entity to the list, from a relation chain to the diagram, from a table to the database schema and the topology, from a file to its directory. The breadcrumb has clickable levels also in the code browser (repository and directories), in database schemas (database, table) and in Evidence Explorer.</li><li>Help knows every explanation from the question marks: each question mark in the app (also next to AI buttons and in the chats) reaches help, together with the meaning of claim statuses, diagram markers and confidence levels, the description under <strong>Analyse…/Update…</strong>, the AI analysis state and the empty states of views. The help chat gets these explanations first, and without AI they are shown next to the screen’s options and in search results (longer ones can be expanded). An article has an expandable <strong>Options of the … screen with explanations</strong> list for the screen it is about.</li><li>API keys for full analyses: an API key provider (DeepSeek, Claude through the Anthropic API, OpenAI including codex-family models, Gemini or another OpenAI-compatible server) now runs all analyses and answers in the project assistant, not just verification and help. The model reads code only through the application’s read-only tools (file list, a part of a file with line numbers, search, symbols, and knowledge in the assistant), only in the workspace repositories, without secret files and with no way to change code; the application checks the result as for any provider. In the provider form you choose the <strong>Provider type</strong> (fills in the address and protocol), enter the key, click <strong>Fetch model list</strong> and choose the <strong>Model for analyses</strong> and a cheaper <strong>Model for verification and help</strong>. Optional <strong>Prices</strong> per million tokens let the application compute the cost of jobs and warn about cost thresholds (without prices the cost is unknown). An API key can be added already in the first-run wizard. Existing providers keep working; providers outside this computer get full analyses, and a local model server stays on the light role until you enable <strong>Full analyses</strong> for it. Answers of the assistant and the help chat from an API key provider appear as they are written, as with Claude Code CLI.</li></ul>
+<h3 id="v0.1.27">0.1.27</h3>
+<ul><li>Project site: the dark header with the illustration and the download button is back; clearer description of how AI results are checked.</li></ul>
+<h3 id="v0.1.26">0.1.26</h3>
+<ul><li>The diagram details panel has a <strong>Code</strong> section: clicking a class (interface, function) shows its code, and clicking a relation shows the code snippet responsible for it, also for the following chain steps. It is the current code from the local clone, with the file's line numbers, the evidence location highlighted and syntax colouring; <strong>Open in code browser</strong> shows the whole file.</li></ul>
+<h3 id="v0.1.25">0.1.25</h3>
+<ul><li>The <strong>Infrastructure</strong> perspective shows the runtime topology: applications, services, frontends, workers, databases and queues with the relations between them. Nodes show deployment declarations from the repository (Dockerfile, docker-compose, k8s, Helm, Terraform, CI), and the details panel has a “Deployment” section with a link to the justification.</li><li>New <strong>Database schemas</strong> view (Infrastructure → switch at the top, or “Show schema” on a database): a diagram of tables with columns, keys and foreign keys, rebuilt without AI from SQL files and migrations (e.g. Flyway, golang-migrate), Prisma, EF Core and Rails <code>schema.rb</code>. The table panel shows indexes, references from other tables and the change history from migrations, with links to the code.</li><li>The code browser opens a file at the given line (e.g. from a table definition).</li><li>The actor view has a <strong>Processes involving the actor</strong> section: processes and steps where the actor performs actions or its component runs. <strong>Find actor processes</strong> asks AI to look for further processes of that actor.</li><li>The assistant shows its answer while it is being written, and the chat window shows that an answer is in progress.</li><li>Tidied interface colours (no gradient on the assistant button) and a new project site layout that also reads well on a phone. The status bar no longer cuts off its buttons on narrower screens.</li><li>Licence terms changed: the private licence (free) covers private individuals and organisations with up to 15 people, and an enterprise licence is required from 16 people (the threshold used to be 100). After the update the app asks you to accept the terms again.</li></ul>
+<h3 id="v0.1.24">0.1.24</h3>
+<ul><li>Installation ID (Settings → Application → Licence): random, created on first start, used to assign a licence. The application does not send it.</li></ul>
+<h3 id="v0.1.23">0.1.23</h3>
+<ul><li>“Project” tab in the Assistant panel: a chat about the current workspace. The bot answers from the application's knowledge and the code (read-only), links to components and claims, and the conversation history is saved in the workspace. Long conversations are summarised automatically. The chat is also available through the application's MCP server (off by default).</li><li>Monorepos are split into units: a frontend, backend, services and documentation in one repository are separate components (and containers), with relations between them. npm/pnpm/lerna workspaces, .NET projects (without test projects), Python, Maven, Gradle and Go are recognised. New component kind “Documentation”. Re-discovery removes the former whole-repository component if it was only a static hypothesis.</li></ul>
+<h3 id="v0.1.22">0.1.22</h3>
+<ul><li>The “Containers” view works like a C4 container diagram: every unit (frontend, backend, queue, database, external system…) is shown separately, in the frame of its category, with the relations between units. Libraries and documentation are not containers, so they are only in the “Components” view.</li><li>New component kind “frontend + backend” (fullstack): a unit with both a user interface and a server is no longer labelled as frontend only. It has its own category in the “Containers” view.</li><li>The “Other / outside the split” category in the “Containers” view covers code that does not fit the frontend, backend, data etc. split.</li><li>Release notes now describe the actual changes, and the project has a page with a description, screenshots and the changelog.</li></ul>
+<h3 id="v0.1.21">0.1.21</h3>
+<ul><li>The AI analysis history moved from Settings to the “Jobs” panel (status bar), as the collapsed “AI analysis history” section.</li></ul>
+<h3 id="v0.1.20">0.1.20</h3>
+<ul><li>The splash screen is also shown while the application restarts after an update.</li></ul>
+<h3 id="v0.1.19">0.1.19</h3>
+<ul><li>Help in the Assistant panel works as a chat when AI is available: it answers from the built-in manual and points to articles and “Show me” buttons. Without AI, Help shows the articles.</li><li>The relation chain shows component boundaries (Frontend, Applications and services, Databases…) as coloured frames, so you can see where the flow crosses parts of the system.</li></ul>
+<h3 id="v0.1.18">0.1.18</h3>
+<ul><li>MCP sources and document folders are configured in the workspace (Sources &amp; Environments) instead of Settings. The same MCP server can be attached to several workspaces without entering secrets again.</li></ul>
+<h3 id="v0.1.17">0.1.17</h3>
+<ul><li>Splash screen when the application starts.</li><li>New colours: navy top bar and menu, blue accent.</li><li>Application icon on the <code>.exe</code> file, shortcuts, the taskbar and the top bar.</li></ul>
+<h3 id="v0.1.16">0.1.16</h3>
+<ul><li>Explanation question marks sit right next to the elements they describe.</li><li>The assistant button is a round chat button in the bottom right corner.</li><li>Large coloured component-kind icons on the diagram.</li><li>Evidence Explorer: long claim names wrap instead of overflowing the column.</li></ul>
+<h3 id="v0.1.15">0.1.15</h3>
+<ul><li>The report button is called “Send to the authors”.</li></ul>
+<h3 id="v0.1.14">0.1.14</h3>
+<ul><li>Assistant panel with a built-in manual (PL/EN), search without AI and “Show me” buttons.</li><li>New navigation: logical, business and infrastructure diagrams as left-menu items; the workspace is chosen in the top bar with an edit icon; Settings with a gear icon.</li><li>Component-kind icons on the diagram.</li><li>Problem reports are saved in the application, with diagnostics without project data.</li></ul>
+<h3 id="v0.1.13">0.1.13</h3>
+<ul><li>Smaller explanation question marks; bubbles are no longer cut off at the panel edge.</li></ul>
+<h3 id="v0.1.12">0.1.12</h3>
+<ul><li>Interface in Polish and English; a separate language for AI-generated content.</li></ul>
+<h3 id="v0.1.11">0.1.11</h3>
+<ul><li>Explanations (question marks) next to buttons and options that change state.</li><li>Clear next steps for inferred, conflicting and stale claims (“Verify in code”).</li><li>“Containers” view: a level above components (frontend, backend, databases, integrations).</li></ul></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        © 2026 Maciej Wagner Polsoftware ·
+        <a href="https://github.com/MaciejWagner/architecture-explorer-releases/issues/new/choose"
+          ><span lang="en">Report a problem or idea</span></a
+        >
+        ·
+        <a href="https://github.com/MaciejWagner/architecture-explorer-releases/releases"><span lang="en">Releases</span></a>
+      </div>
+    </footer>
+  </body>
+</html>
