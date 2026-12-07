@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://maciejwagner.github.io/architecture-explorer-releases/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://maciejwagner.github.io/architecture-explorer-releases/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://maciejwagner.github.io/architecture-explorer-releases/en/" />
+  </url>
+  <url>
+    <loc>https://maciejwagner.github.io/architecture-explorer-releases/en/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://maciejwagner.github.io/architecture-explorer-releases/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://maciejwagner.github.io/architecture-explorer-releases/en/" />
+  </url>
+</urlset>
