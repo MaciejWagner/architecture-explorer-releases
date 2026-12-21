@@ -1,0 +1,26 @@
+name: Prośba o demo / Demo request
+description: 'Pokaz aplikacji na żywo. / A live demonstration of the app.'
+title: '[Demo] '
+labels: [demo]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Zgłoszenie jest publiczne. Nie podawaj adresu e-mail, telefonu ani danych firmy, których nie chcesz upubliczniać: odpowiemy w komentarzu i ustalimy kontakt.
+        This request is public. Do not share an e-mail address, phone number or company details you do not want to make public: we will reply in a comment and arrange contact.
+  - type: textarea
+    id: interest
+    attributes:
+      label: Co chcesz zobaczyć / What would you like to see
+      description: 'Np. diagramy, dowody, analiza AI, procesy biznesowe, praca z wieloma repozytoriami. / E.g. diagrams, evidence, AI analysis, business processes, working with many repositories.'
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Kontekst / Context
+      description: 'Ogólnie, bez szczegółów projektu: technologie, liczba repozytoriów, rola. / In general, without project details: technologies, number of repositories, role.'
+  - type: input
+    id: time
+    attributes:
+      label: Preferowany termin i strefa czasowa / Preferred time and time zone
