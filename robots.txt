@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maciejwagner.github.io/architecture-explorer-releases/sitemap.xml
